@@ -1,0 +1,311 @@
+
+==============================================================================
+SORU 2-3-4 | VERİ SETİ, HEDEF DEĞİŞKEN VE TEMEL İNCELEME
+==============================================================================
+Veri seti : Telco Customer Churn (IBM örnek veri seti)
+Problem   : Müşterinin şirketten ayrılıp ayrılmayacağını tahmin etmek
+Hedef     : Churn (Yes = ayrıldı, No = kaldı)
+Tür       : İKİLİ SINIFLANDIRMA
+
+Satır sayısı: 7043, sütun sayısı: 21
+
+İlk 5 satır:
+    customerID  gender  SeniorCitizen Partner Dependents  tenure PhoneService     MultipleLines InternetService OnlineSecurity  \
+0  7590-VHVEG  Female              0     Yes         No       1           No  No phone service             DSL             No   
+1  5575-GNVDE    Male              0      No         No      34          Yes                No             DSL            Yes   
+2  3668-QPYBK    Male              0      No         No       2          Yes                No             DSL            Yes   
+3  7795-CFOCW    Male              0      No         No      45           No  No phone service             DSL            Yes   
+4  9237-HQITU  Female              0      No         No       2          Yes                No     Fiber optic             No   
+
+  OnlineBackup DeviceProtection TechSupport StreamingTV StreamingMovies        Contract PaperlessBilling              PaymentMethod  \
+0          Yes               No          No          No              No  Month-to-month              Yes           Electronic check   
+1           No              Yes          No          No              No        One year               No               Mailed check   
+2          Yes               No          No          No              No  Month-to-month              Yes               Mailed check   
+3           No              Yes         Yes          No              No        One year               No  Bank transfer (automatic)   
+4           No               No          No          No              No  Month-to-month              Yes           Electronic check   
+
+   MonthlyCharges TotalCharges Churn  
+0           29.85        29.85    No  
+1           56.95       1889.5    No  
+2           53.85       108.15   Yes  
+3           42.30      1840.75    No  
+4           70.70       151.65   Yes  
+
+Veri tipleri:
+ customerID              str
+gender                  str
+SeniorCitizen         int64
+Partner                 str
+Dependents              str
+tenure                int64
+PhoneService            str
+MultipleLines           str
+InternetService         str
+OnlineSecurity          str
+OnlineBackup            str
+DeviceProtection        str
+TechSupport             str
+StreamingTV             str
+StreamingMovies         str
+Contract                str
+PaperlessBilling        str
+PaymentMethod           str
+MonthlyCharges      float64
+TotalCharges            str
+Churn                   str
+dtype: object
+
+Sayısal değişkenlerin temel istatistikleri:
+        SeniorCitizen   tenure  MonthlyCharges
+count        7043.00  7043.00         7043.00
+mean            0.16    32.37           64.76
+std             0.37    24.56           30.09
+min             0.00     0.00           18.25
+25%             0.00     9.00           35.50
+50%             0.00    29.00           70.35
+75%             0.00    55.00           89.85
+max             1.00    72.00          118.75
+
+Kategorik değişkenlerin özeti:
+                  count unique               top  freq
+customerID        7043   7043        7590-VHVEG     1
+gender            7043      2              Male  3555
+Partner           7043      2                No  3641
+Dependents        7043      2                No  4933
+PhoneService      7043      2               Yes  6361
+MultipleLines     7043      3                No  3390
+InternetService   7043      3       Fiber optic  3096
+OnlineSecurity    7043      3                No  3498
+OnlineBackup      7043      3                No  3088
+DeviceProtection  7043      3                No  3095
+TechSupport       7043      3                No  3473
+StreamingTV       7043      3                No  2810
+StreamingMovies   7043      3                No  2785
+Contract          7043      3    Month-to-month  3875
+PaperlessBilling  7043      2               Yes  4171
+PaymentMethod     7043      4  Electronic check  2365
+TotalCharges      7043   6531              20.2    11
+Churn             7043      2                No  5174
+
+Hedef dağılımı (%):
+ Churn
+No     73.46
+Yes    26.54
+Name: proportion, dtype: float64
+Yorum: Sınıflar dengesiz. Bu yüzden yalnızca accuracy'ye bakmak yanıltıcı olur;
+precision, recall, F1 ve ROC-AUC da izlenecek.
+
+==============================================================================
+SORU 5 | EKSİK DEĞER KONTROLÜ VE TEMİZLİK
+==============================================================================
+İlk bakışta eksik değer sayısı: 0
+TotalCharges sayıya çevrilince ortaya çıkan eksik değer: 11
+Bu satırlardaki tenure değerleri: [0]
+Yorum: Bu müşteriler yeni abone (tenure = 0), toplam ödemeleri 0 ile dolduruldu.
+Kalan eksik değer: 0
+Tekrar eden customerID sayısı: 0
+
+==============================================================================
+SORU 9 | ÖZNİTELİK MÜHENDİSLİĞİ
+==============================================================================
+Üretilen öznitelikler: EkHizmetSayisi, UcretDegisimi, AbonelikGrubu, OtomatikOdeme
+   EkHizmetSayisi  UcretDegisimi AbonelikGrubu OtomatikOdeme
+0               1       0.000000       0-12 ay            No
+1               2       1.376471      25-48 ay            No
+2               2      -0.225000       0-12 ay            No
+3               3       1.394444      25-48 ay           Yes
+4               0      -5.125000       0-12 ay            No
+
+==============================================================================
+SORU 11 | TRAIN / VALIDATION / TEST AYRIMI (60 / 20 / 20, stratify)
+==============================================================================
+Train      :  4225 satır | churn oranı: %26.53
+Validation :  1409 satır | churn oranı: %26.54
+Test       :  1409 satır | churn oranı: %26.54
+
+==============================================================================
+KEŞİFSEL ANALİZ | GRUPLARA GÖRE CHURN ORANI (eğitim verisi)
+==============================================================================
+
+Sözleşme türü - churn oranı (%):
+Contract
+Month-to-month    43.1
+One year          10.8
+Two year           2.5
+
+Abonelik süresi - churn oranı (%):
+AbonelikGrubu
+0-12 ay     47.3
+13-24 ay    29.3
+25-48 ay    19.8
+49+ ay       9.6
+
+İnternet hizmeti - churn oranı (%):
+InternetService
+DSL            18.7
+Fiber optic    42.3
+No              7.3
+
+==============================================================================
+SORU 7 | AYKIRI DEĞER İNCELEMESİ (IQR yöntemi, eğitim verisi)
+==============================================================================
+                alt_sinir  ust_sinir    min      max  aykiri_sayisi  aykiri_%
+tenure             -61.50     126.50   0.00    72.00              0      0.00
+MonthlyCharges     -45.25     170.75  18.40   118.75              0      0.00
+TotalCharges     -4779.65    8989.15   0.00  8684.80              0      0.00
+EkHizmetSayisi      -4.50       7.50   0.00     6.00              0      0.00
+UcretDegisimi       -4.67       4.62 -17.12    13.20            316      7.48
+Yorum: Orijinal sayısal değişkenlerde aykırı değer yok; yalnızca türetilen
+UcretDegisimi'nde var. Bunlar hatalı kayıt değil, ücreti belirgin değişen müşterilerdir.
+Bu yüzden satır silmek yerine değerler Pipeline içinde IQR sınırlarına çekilir (capping).
+
+==============================================================================
+SORU 6-8 | ENCODING VE ÖLÇEKLEME
+==============================================================================
+Sayısal değişkenler (5): ['tenure', 'MonthlyCharges', 'TotalCharges', 'EkHizmetSayisi', 'UcretDegisimi']
+Kategorik değişkenler (18): ['gender', 'SeniorCitizen', 'Partner', 'Dependents', 'PhoneService', 'MultipleLines', 'InternetService', 'OnlineSecurity', 'OnlineBackup', 'DeviceProtection', 'TechSupport', 'StreamingTV', 'StreamingMovies', 'Contract', 'PaperlessBilling', 'PaymentMethod', 'AbonelikGrubu', 'OtomatikOdeme']
+One-Hot Encoding sonrası sütun: 23 -> 33
+
+Ölçekleme sonrası ortalama ve standart sapma:
+      tenure  MonthlyCharges  TotalCharges  EkHizmetSayisi  UcretDegisimi
+mean    -0.0            -0.0           0.0             0.0            0.0
+std      1.0             1.0           1.0             1.0            1.0
+Ölçekleme özellikle Logistic Regression, KNN ve SVM için gereklidir;
+ağaç tabanlı modelleri etkilemez, zarar da vermez.
+
+==============================================================================
+SORU 10 | ÖZNİTELİK SEÇİMİ (korelasyon analizi + Lasso tabanlı seçim)
+==============================================================================
+Sayısal değişkenlerin churn ile korelasyonu:
+tenure           -0.353
+TotalCharges     -0.202
+EkHizmetSayisi   -0.088
+UcretDegisimi     0.006
+MonthlyCharges    0.196
+tenure - TotalCharges korelasyonu: 0.83 (birbirine yakın bilgi taşıyorlar)
+
+Lasso tabanlı seçim: 33 sütundan 21 tanesi seçildi.
+Seçilen : ['tenure', 'MonthlyCharges', 'TotalCharges', 'EkHizmetSayisi', 'UcretDegisimi', 'SeniorCitizen_1', 'Dependents_Yes', 'PhoneService_Yes', 'InternetService_DSL', 'OnlineSecurity_Yes', 'OnlineBackup_Yes', 'TechSupport_Yes', 'Contract_Month-to-month', 'Contract_One year', 'Contract_Two year', 'PaperlessBilling_Yes', 'PaymentMethod_Electronic check', 'PaymentMethod_Mailed check', 'AbonelikGrubu_13-24 ay', 'AbonelikGrubu_25-48 ay', 'OtomatikOdeme_Yes']
+Elenen  : ['gender_Male', 'Partner_Yes', 'MultipleLines_Yes', 'InternetService_Fiber optic', 'InternetService_No', 'DeviceProtection_Yes', 'StreamingTV_Yes', 'StreamingMovies_Yes', 'PaymentMethod_Bank transfer (automatic)', 'PaymentMethod_Credit card (automatic)', 'AbonelikGrubu_0-12 ay', 'AbonelikGrubu_49+ ay']
+
+==============================================================================
+SORU 12-13 | MODEL EĞİTİMİ, ÇAPRAZ DOĞRULAMA VE VALIDATION KARŞILAŞTIRMASI
+==============================================================================
+(Accuracy ... ROC-AUC sütunları validation kümesine aittir)
+                      Accuracy  Precision  Recall     F1  ROC-AUC  CV F1  CV ROC-AUC  CV AUC std  Train F1
+Model                                                                                                     
+Logistic Regression      0.746      0.514   0.791  0.623    0.838  0.630       0.846       0.013     0.640
+Random Forest            0.753      0.524   0.770  0.623    0.833  0.630       0.843       0.010     0.751
+KNN                      0.785      0.609   0.529  0.567    0.816  0.570       0.825       0.011     0.628
+Decision Tree            0.729      0.493   0.805  0.612    0.816  0.608       0.812       0.011     0.652
+SVM (RBF)                0.742      0.509   0.770  0.613    0.812  0.621       0.833       0.012     0.652
+Baz model (hep 'No')     0.735      0.000   0.000  0.000    0.500  0.000       0.500       0.000     0.000
+
+Seçim ölçütü validation ROC-AUC'dir: karar eşiğinden bağımsızdır ve sınıf ağırlığı
+kullanabilen modellerle KNN'i daha adil karşılaştırır.
+Seçilen model: Logistic Regression
+
+==============================================================================
+SORU 14 | HİPERPARAMETRE AYARLAMA (Grid Search) - Logistic Regression
+==============================================================================
+Denenen değerler      : {'model__C': [0.01, 0.1, 1, 10], 'secim__estimator__C': [0.005, 0.01, 0.05, 0.1]}
+En iyi parametreler   : {'model__C': 1, 'secim__estimator__C': 0.05}
+En iyi CV ROC-AUC     : 0.8482 (ayarlamadan önce 0.8460)
+
+Validation sonuçları (ayarlama öncesi / sonrası):
+             Önce   Sonra
+Accuracy   0.7459  0.7480
+Precision  0.5139  0.5168
+Recall     0.7914  0.7834
+F1         0.6232  0.6227
+ROC-AUC    0.8377  0.8371
+
+==============================================================================
+SORU 15 | TEST VERİSİ ÜZERİNDE SON DEĞERLENDİRME
+==============================================================================
+Accuracy  : 0.7353
+Precision : 0.5008
+Recall    : 0.7888
+F1        : 0.6127
+ROC-AUC   : 0.8428
+
+Confusion matrix:
+                 Tahmin: Kaldı  Tahmin: Ayrıldı
+Gerçek: Kaldı              741              294
+Gerçek: Ayrıldı             79              295
+
+Sınıf bazında rapor:
+               precision    recall  f1-score   support
+
+       Kaldı       0.90      0.72      0.80      1035
+     Ayrıldı       0.50      0.79      0.61       374
+
+    accuracy                           0.74      1409
+   macro avg       0.70      0.75      0.71      1409
+weighted avg       0.80      0.74      0.75      1409
+
+
+==============================================================================
+SORU 17 (BONUS) | AÇIKLANABİLİRLİK
+==============================================================================
+Permutation importance (karıştırılınca ROC-AUC düşüşü) - ilk 10:
+tenure              0.1031
+MonthlyCharges      0.0825
+Contract            0.0469
+PhoneService        0.0147
+AbonelikGrubu       0.0055
+OnlineSecurity      0.0050
+TechSupport         0.0044
+PaymentMethod       0.0025
+OnlineBackup        0.0020
+PaperlessBilling    0.0018
+
+Model katsayıları (+ churn riskini artırır, - azaltır):
+                                katsayi  odds_orani
+PhoneService_Yes                 -1.109       0.330
+tenure                           -0.885       0.413
+Contract_Two year                -0.707       0.493
+OnlineSecurity_Yes               -0.494       0.610
+AbonelikGrubu_13-24 ay           -0.478       0.620
+TechSupport_Yes                  -0.426       0.653
+AbonelikGrubu_25-48 ay           -0.362       0.697
+OnlineBackup_Yes                 -0.252       0.777
+Dependents_Yes                   -0.197       0.821
+DeviceProtection_Yes             -0.114       0.892
+EkHizmetSayisi                   -0.093       0.912
+OtomatikOdeme_Yes                -0.052       0.949
+PaymentMethod_Mailed check       -0.026       0.974
+InternetService_DSL              -0.022       0.979
+UcretDegisimi                    -0.008       0.992
+Contract_One year                 0.110       1.116
+MultipleLines_Yes                 0.129       1.138
+SeniorCitizen_1                   0.166       1.181
+TotalCharges                      0.179       1.197
+PaymentMethod_Electronic check    0.343       1.409
+PaperlessBilling_Yes              0.352       1.423
+Contract_Month-to-month           0.862       2.368
+MonthlyCharges                    0.982       2.670
+
+==============================================================================
+SORU 16 | SONUÇ YORUMU
+==============================================================================
+1) En iyi model: Logistic Regression (validation ROC-AUC 0.838).
+   İkinci sıradaki Random Forest ile fark yalnızca 0.005; çapraz doğrulamadaki
+   standart sapma ise 0.013.
+2) Test sonucu: gerçekten ayrılan 374 müşterinin 295 tanesi yakalandı
+   (recall 0.79). Karşılığında kalacak 1035 müşteriden 294 tanesine
+   yanlış alarm verildi (precision 0.50).
+3) Accuracy 0.735; herkese "kalır" diyen baz model 0.735 alırdı,
+   ama tek bir ayrılan müşteriyi bile bulamazdı. Bu yüzden F1 (0.613) ve
+   ROC-AUC (0.843) daha anlamlıdır.
+4) Öne çıkan değişkenler: tenure, MonthlyCharges, Contract, PhoneService.
+5) Sınırlılıklar:
+   - Veri tek bir şirkete ve tek bir döneme aittir; başka şirketlere genellenemeyebilir.
+   - Müşteri memnuniyeti, şikâyet ve rakip teklifleri gibi bilgiler veride yoktur.
+   - Değişkenlerin önemi nedensellik göstermez, yalnızca ilişki gösterir.
+   - tenure ve TotalCharges yüksek korelasyonludur; katsayıları tek başına
+     yorumlamak yanıltıcı olabilir.
+   - 0.5 karar eşiği iş maliyetine göre (kampanya maliyeti / müşteri kaybı)
+     yeniden belirlenebilir.
+
+Grafikler ve tablolar kaydedildi: outputs/
